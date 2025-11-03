@@ -1,65 +1,85 @@
-import Image from "next/image";
+"use client"
+import { useEffect, useState } from "react"
+import dynamic from "next/dynamic"
+import { supabase } from "@/lib/supabaseClient"
+import Sidebar from "@/components/Sidebar"
+import Topbar from "@/components/Topbar"
+import AuthCard from "@/components/AuthChard"
+import Dashboard from "@/components/Dashboard"
+import AccountPanel from "@/components/AccountPannel"
+import TopupFlow from "@/components/TopupFlow"
+import WithdrawForm from "@/components/WithdrawForm"
+import LoaderOverlay from "@/components/LoaderOverlay"
 
-export default function Home() {
+
+const ActivityTable = dynamic(() => import("@/components/ActivityTable"), { ssr: false })
+
+
+export default function Page() {
+  const [userId, setUserId] = useState<string | null>(null)
+  const [walletId, setWalletId] = useState<string | null>(null)
+  const [isAdmin, setIsAdmin] = useState(false)
+  const [view, setView] = useState<string>("dashboard")
+  const [drawer, setDrawer] = useState(false)
+  const [booting, setBooting] = useState(true) // anti-flicker login
+
+
+  const boot = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) { setUserId(null); return }
+      setUserId(user.id)
+      const { data: prof } = await supabase.from("profiles").select("full_name, avatar_url, role").eq("id", user.id).maybeSingle()
+      setIsAdmin(prof?.role === "admin")
+      const { data: wallet } = await supabase.from("wallets").select("id").limit(1).maybeSingle()
+      setWalletId(wallet?.id || null)
+    } finally { setBooting(false) }
+  }
+
+
+  useEffect(() => { boot() }, [])
+
+
+  const logout = async () => { await supabase.auth.signOut(); setUserId(null); setWalletId(null); setIsAdmin(false) }
+
+
+  if (booting) return (
+    <div className="min-h-screen grid place-items-center" style={{ background: "linear-gradient(180deg,#0b0d12,#0a0c11)" }}>
+      <LoaderOverlay show />
+    </div>
+  )
+
+
+  if (!userId) return <AuthCard onLoggedIn={boot} />
+
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+    <div className="min-h-screen md:grid md:grid-cols-[280px_1fr]" style={{ background: "linear-gradient(180deg,#0b0d12,#0a0c11)" }}>
+      <Topbar onMenu={() => setDrawer(true)} />
+
+
+      {/* Sidebar desktop */}
+      <Sidebar view={view} setView={(v) => { setView(v); setDrawer(false) }} onLogout={logout} />
+
+
+      {/* Sidebar mobile (drawer) */}
+      {drawer && (
+        <>
+          <div className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm md:hidden" onClick={() => setDrawer(false)} />
+          <aside className="fixed left-0 top-0 bottom-0 z-50 md:hidden transition-transform duration-300 will-change-transform">
+            <Sidebar mobile view={view} setView={(v) => { setView(v); setDrawer(false) }} onLogout={logout} />
+          </aside>
+        </>
+      )}
+
+
+      <main className="max-w-[1180px] w-full mx-auto p-6 md:p-10">
+        {view === "dashboard" && <Dashboard walletId={walletId} />}
+        {view === "akun" && <AccountPanel userId={userId} />}
+        {view === "topup" && <TopupFlow walletId={walletId} userId={userId} onDone={() => { }} />}
+        {view === "tarik" && <WithdrawForm walletId={walletId} userId={userId} onDone={() => { }} />}
+        {view === "activity" && <ActivityTable walletId={walletId} isAdmin={isAdmin} onRefresh={() => { }} />}
       </main>
     </div>
-  );
+  )
 }

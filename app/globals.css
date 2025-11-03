@@ -1,26 +1,53 @@
+/* app/globals.css */
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Definisikan token warna & shadow agar class bg-bg, text-text, border-border, shadow-glass, dll dikenal */
+@theme {
+  --color-bg: #0b0d12;
+  --color-panel: #0e121b;
+  --color-card: #0f1422;
+  --color-border: #23283a;
+
+  --color-primary: #7c5cff;
+  --color-primary-600: #5b37ff;
+
+  --color-good: #2dd4bf;
+  --color-warn: #eab308;
+  --color-bad: #ef4444;
+  --color-muted: #a5aec3;
+  --color-text: #eef1f8;
+
+  /* optional: radius & shadow custom */
+  --radius-xl2: 1rem;
+  --shadow-glass: 0 12px 40px rgba(0,0,0,.35);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+:root { --blur: 18px; }
+
+html, body { @apply h-full bg-bg text-text; }
+
+/* Utilitas yang kamu pakai di komponen */
+.card { @apply rounded-2xl border border-border shadow-glass bg-gradient-to-b from-[#12182a] to-[#0f1524fa] p-6; }
+.kpi  { position: relative; overflow: hidden; }
+.kpi::after {
+  content: ""; position: absolute; inset: -40% -40% auto auto; width: 220px; height: 220px;
+  background: radial-gradient(closest-side, rgba(124,92,255,.28), transparent);
+  filter: blur(16px); transform: translate(35%,-35%); pointer-events: none;
+}
+.helper { @apply text-sm text-muted; }
+
+.badge-ok {
+  @apply bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 rounded-lg px-2 py-1 text-xs;
+}
+.badge-pending {
+  @apply bg-amber-500/15 text-amber-300 border border-amber-500/25 rounded-lg px-2 py-1 text-xs;
+}
+.badge-cancel {
+  @apply bg-red-500/15 text-rose-300 border border-rose-500/25 rounded-lg px-2 py-1 text-xs;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (max-width: 768px) {
+.mobile-card-gap { padding: 14px !important; }
+.mobile-pt { padding-top: 12px !important; }
+.mobile-mb { margin-bottom: 12px !important; }
 }
