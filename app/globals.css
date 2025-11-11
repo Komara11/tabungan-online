@@ -1,53 +1,103 @@
 /* app/globals.css */
 @import "tailwindcss";
 
-/* Definisikan token warna & shadow agar class bg-bg, text-text, border-border, shadow-glass, dll dikenal */
+/* TOKEN WARNA UTAMA */
 @theme {
-  --color-bg: #0b0d12;
-  --color-panel: #0e121b;
-  --color-card: #0f1422;
-  --color-border: #23283a;
+  /* Latar belakang super terang, agak peach */
+  --color-bg: #f9e7df;          /* bg-bg */
 
-  --color-primary: #7c5cff;
-  --color-primary-600: #5b37ff;
+  /* Panel / card sedikit lebih pekat tapi tetap terang */
+  --color-panel: #fbece1;       /* bg-panel */
+  --color-card: #fff5ef;        /* bg-card */
+  --color-border: #e4c8ba;      /* border-border */
 
-  --color-good: #2dd4bf;
+  /* Aksen utama: rose yang cukup gelap, kontras dengan bg */
+  --color-primary: #c3556e;     /* bg-primary / text-primary */
+  --color-primary-600: #9a394e; /* hover / fokus */
+
+  /* Status colors (biarkan standar agar mudah dibaca) */
+  --color-good: #16a34a;
   --color-warn: #eab308;
-  --color-bad: #ef4444;
-  --color-muted: #a5aec3;
-  --color-text: #eef1f8;
+  --color-bad: #dc2626;
 
-  /* optional: radius & shadow custom */
+  /* Teks */
+  --color-text: #3f2520;        /* teks utama, cokelat tua */
+  --color-muted: #a27776;       /* teks sekunder / helper */
+
+  /* custom radius & shadow */
   --radius-xl2: 1rem;
-  --shadow-glass: 0 12px 40px rgba(0,0,0,.35);
+  --shadow-glass: 0 18px 40px rgba(63, 37, 32, 0.18);
 }
 
-:root { --blur: 18px; }
+:root {
+  --blur: 18px;
+}
 
-html, body { @apply h-full bg-bg text-text; }
+/* BACKGROUND GLOBAL */
+html,
+body {
+  @apply h-full text-text;
+  /* gradient halus dari peach ke hampir putih, biar nggak “bleg” */
+  background: radial-gradient(circle at top, #ffe9dc 0%, #f9e7df 40%, #fdeee5 100%);
+}
 
-/* Utilitas yang kamu pakai di komponen */
-.card { @apply rounded-2xl border border-border shadow-glass bg-gradient-to-b from-[#12182a] to-[#0f1524fa] p-6; }
-.kpi  { position: relative; overflow: hidden; }
+/* KARTU UTAMA */
+.card {
+  @apply rounded-2xl border border-border p-6;
+  /* card agak putih supaya isi (text, chart) keliatan jelas */
+  background: linear-gradient(180deg, #fff5ef 0%, #fbece1 100%);
+  box-shadow: var(--shadow-glass);
+}
+
+/* KPI GLARE */
+.kpi {
+  position: relative;
+  overflow: hidden;
+}
+
 .kpi::after {
-  content: ""; position: absolute; inset: -40% -40% auto auto; width: 220px; height: 220px;
-  background: radial-gradient(closest-side, rgba(124,92,255,.28), transparent);
-  filter: blur(16px); transform: translate(35%,-35%); pointer-events: none;
+  content: "";
+  position: absolute;
+  inset: -40% -40% auto auto;
+  width: 220px;
+  height: 220px;
+  background: radial-gradient(
+    closest-side,
+    rgba(195, 85, 110, 0.32),  /* primary glow */
+    transparent
+  );
+  filter: blur(16px);
+  transform: translate(35%, -35%);
+  pointer-events: none;
 }
-.helper { @apply text-sm text-muted; }
 
+/* TEKS BANTUAN */
+.helper {
+  @apply text-sm text-muted;
+}
+
+/* BADGE STATUS */
 .badge-ok {
-  @apply bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 rounded-lg px-2 py-1 text-xs;
-}
-.badge-pending {
-  @apply bg-amber-500/15 text-amber-300 border border-amber-500/25 rounded-lg px-2 py-1 text-xs;
-}
-.badge-cancel {
-  @apply bg-red-500/15 text-rose-300 border border-rose-500/25 rounded-lg px-2 py-1 text-xs;
+  @apply bg-emerald-500/10 text-emerald-600 border border-emerald-500/25 rounded-lg px-2 py-1 text-xs;
 }
 
+.badge-pending {
+  @apply bg-amber-500/10 text-amber-600 border border-amber-500/25 rounded-lg px-2 py-1 text-xs;
+}
+
+.badge-cancel {
+  @apply bg-red-500/10 text-rose-600 border border-rose-500/25 rounded-lg px-2 py-1 text-xs;
+}
+
+/* HELPER MOBILE LAMA */
 @media (max-width: 768px) {
-.mobile-card-gap { padding: 14px !important; }
-.mobile-pt { padding-top: 12px !important; }
-.mobile-mb { margin-bottom: 12px !important; }
+  .mobile-card-gap {
+    padding: 14px !important;
+  }
+  .mobile-pt {
+    padding-top: 12px !important;
+  }
+  .mobile-mb {
+    margin-bottom: 12px !important;
+  }
 }
